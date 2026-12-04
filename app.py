@@ -7,10 +7,14 @@ import streamlit as st
 import tensorflow as tf
 from PIL import Image
 from nltk.sentiment import SentimentIntensityAnalyzer
+from sklearn.compose import make_column_transformer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.cluster import KMeans
 
 st.set_page_config(page_title="Solar & Energy Assistant", layout="wide")
 
-# Offline NLTK path
 nltk.data.path.insert(0, "nltk_data")
 try:
     analyser = SentimentIntensityAnalyzer()
@@ -18,18 +22,31 @@ except LookupError:
     nltk.download("vader_lexicon", quiet=True)
     analyser = SentimentIntensityAnalyzer()
 
-
 @st.cache_resource
 def load_assets():
-    sup_model = joblib.load("models/supervised.joblib")
-    clu_model = joblib.load("models/clusters.joblib")
-    img_model = tf.keras.models.load_model("models/images.keras")
-    main_df = pd.read_csv("data/main.csv")
-    fb_df = pd.read_csv("data/feedback.csv")
-    with open("data/meta.json") as f:
+    main_df = pd.read_csv("main.csv")
+    fb_df = pd.read_csv("feedback.csv")
+    with open("meta.json") as f:
         meta = json.load(f)
-    with open("data/topic_keywords.json") as f:
+    with open("topic_keywords.json") as f:
         topics = json.load(f)
+        
+    try:
+        sup_model = joblib.load("models/supervised.joblib")
+        clu_model = joblib.load("models/clusters.joblib")
+    except Exception:
+        train = main_df[main_df["split"] == "train"]
+        encode = make_column_transformer(
+            (OneHotEncoder(handle_unknown="ignore", sparse_output=False), ["season"]),
+            remainder="passthrough"
+        )
+        sup_model = make_pipeline(encode, DecisionTreeRegressor(max_depth=5, random_state=42))
+        sup_model.fit(train[["last_month_units", "solar_kw", "ac_hours", "season"]], train["next_month_units"])
+        
+        clu_model = make_pipeline(StandardScaler(), KMeans(n_clusters=3, n_init=10, random_state=42))
+        clu_model.fit(train[["last_month_units", "solar_kw", "ac_hours"]])
+
+    img_model = tf.keras.models.load_model("models/images.keras")
     return sup_model, clu_model, img_model, main_df, fb_df, meta, topics
 
 sup_model, clu_model, img_model, main_df, fb_df, meta, topic_rules = load_assets()
@@ -69,7 +86,6 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "5. Teaching & Energy Summary"
 ])
 
-# --- TAB 1 ---
 with tab1:
     st.subheader("Next Month Net Units Estimator")
     col1, col2 = st.columns(2)
@@ -94,7 +110,6 @@ with tab1:
         st.success(f"Estimated Next Month Net Units: **{pred_units:.1f} units**")
         st.info(f"Assigned Household Profile: **{GROUP_NAMES[grp_id]}**")
 
-# --- TAB 2 ---
 with tab2:
     st.subheader("Household Usage Profiles (KMeans Clustering)")
     train_df = main_df[main_df["split"] == "train"].copy()
@@ -103,13 +118,12 @@ with tab2:
     st.dataframe(summary_tbl)
     st.scatter_chart(train_df, x="last_month_units", y="next_month_units", color="Group")
 
-# --- TAB 3 ---
 with tab3:
     st.subheader("Solar Panel Visual Condition Check (CNN)")
     sample_choice = st.selectbox("Choose a sample panel image:", ["clean_panel.png", "dusty_panel.png", "damaged_panel.png"])
     uploaded = st.file_uploader("Or upload a panel image (PNG/JPG)", type=["png", "jpg", "jpeg"])
     
-    img_source = uploaded if uploaded is not None else f"data/sample_images/{sample_choice}"
+    img_source = uploaded if uploaded is not None else f"sample_images/{sample_choice}"
     img = Image.open(img_source).convert("RGB").resize((64, 64))
     st.image(img, caption="Processed 64x64 Input Image", width=180)
     
@@ -121,7 +135,6 @@ with tab3:
     st.success(f"Model Suggestion: **{pred_cls}** (Confidence: {np.max(probs)*100:.1f}%)")
     st.selectbox("Human Confirmation (Override if needed):", classes, index=classes.index(pred_cls))
 
-# --- TAB 4 ---
 with tab4:
     st.subheader("Customer Feedback Sentiment & Topic Rules")
     fb_df["Sentiment"] = fb_df["text"].apply(get_sentiment)
@@ -139,7 +152,6 @@ with tab4:
     st.write("Detected Sentiment:", get_sentiment(selected_comment))
     st.write("Detected Topic:", get_topic(selected_comment))
 
-# --- TAB 5 ---
 with tab5:
     st.subheader("Offline Summary & Recommendations")
     pred_val = st.session_state.get("last_pred", "Not calculated yet (Run Tab 1)")
