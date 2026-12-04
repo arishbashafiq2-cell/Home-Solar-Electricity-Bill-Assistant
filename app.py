@@ -15,23 +15,80 @@ from sklearn.cluster import KMeans
 
 st.set_page_config(page_title="SolarSense AI | Smart Energy Assistant", page_icon="☀️", layout="wide")
 
+# --- MODERN SOLAR & CLEAN ENERGY COLOR THEME ---
 st.markdown("""
 <style>
-    .stApp { background-color: #f8fafc; font-family: 'Segoe UI', sans-serif; }
-    .hero-box {
-        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);
-        padding: 3.5rem 2.5rem; border-radius: 18px; color: white; text-align: center;
-        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18); margin-bottom: 2rem;
+    .stApp {
+        background: linear-gradient(180deg, #fffbeb 0%, #f8fafc 35%, #f1f5f9 100%);
+        color: #1e293b;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    .hero-title { font-size: 2.8rem; font-weight: 800; margin-bottom: 0.6rem; }
-    .hero-sub { font-size: 1.15rem; color: #e0f2fe; max-width: 720px; margin: 0 auto 1.5rem auto; }
+    .hero-box {
+        background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #d97706 100%);
+        padding: 3.5rem 2.5rem;
+        border-radius: 20px;
+        color: #ffffff;
+        text-align: center;
+        box-shadow: 0 14px 32px rgba(6, 78, 59, 0.22);
+        margin-bottom: 2rem;
+    }
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 0.6rem;
+        color: #fef3c7;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .hero-sub {
+        font-size: 1.15rem;
+        color: #ecfdf5;
+        max-width: 740px;
+        margin: 0 auto 1.2rem auto;
+        line-height: 1.6;
+    }
     .feature-card {
-        background: white; padding: 1.5rem; border-radius: 14px;
-        border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04); height: 100%;
+        background: #ffffff;
+        padding: 1.6rem;
+        border-radius: 16px;
+        border-top: 5px solid #f59e0b;
+        border-left: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+        height: 100%;
+    }
+    .feature-card h4 {
+        color: #064e3b !important;
+        font-weight: 700;
+        margin-bottom: 0.6rem;
+    }
+    .feature-card p, .feature-card li {
+        color: #334155 !important;
+        font-size: 0.96rem;
+        line-height: 1.55;
     }
     .metric-banner {
-        background: white; padding: 1rem 1.5rem; border-radius: 12px;
-        border-left: 5px solid #f59e0b; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        background: linear-gradient(90deg, #ecfdf5 0%, #fef3c7 100%);
+        color: #064e3b;
+        padding: 1.1rem 1.6rem;
+        border-radius: 14px;
+        border-left: 6px solid #059669;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        font-size: 1rem;
+    }
+    div.stButton > button[kind="primary"] {
+        background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.65rem 1.5rem;
+        font-weight: 700;
+        font-size: 1.05rem;
+        box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35);
+    }
+    div.stButton > button[kind="primary"]:hover {
+        background: linear-gradient(90deg, #d97706 0%, #b45309 100%);
+        color: #ffffff;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -190,44 +247,50 @@ else:
         with c_img1:
             sample_choice = st.selectbox("Choose a sample panel image:", ["clean_panel.png", "dusty_panel.png", "damaged_panel.png"])
             uploaded = st.file_uploader("Or upload a panel image (PNG/JPG)", type=["png", "jpg", "jpeg"])
-            img_source = uploaded if uploaded is not None else f"sample_images/{sample_choice}"
-            img = Image.open(img_source).convert("RGB").resize((64, 64))
-            st.image(img, caption="Processed 64x64 Input Image", width=180)
-        with c_img2:
-            arr = np.expand_dims(np.array(img), axis=0)
-            probs = img_model.predict(arr, verbose=0)[0]
-            classes = meta["image_classes"]
-            pred_cls = classes[int(np.argmax(probs))]
-            st.session_state["last_panel"] = pred_cls
-            st.success(f"Model Suggestion: **{pred_cls}** (Confidence: {np.max(probs)*100:.1f}%)")
-            st.selectbox("Human Confirmation (Override if needed):", classes, index=classes.index(pred_cls))
+Use code with caution.
+img_source = uploaded if uploaded is not None else f"sample_images/{sample_choice}"
+img = Image.open(img_source).convert("RGB").resize((64, 64))
+st.image(img, caption="Processed 64x64 Input Image", width=180)
+with c_img2:
+arr = np.expand_dims(np.array(img), axis=0)
+probs = img_model.predict(arr, verbose=0)[0]
+classes = meta["image_classes"]
+pred_cls = classes[int(np.argmax(probs))]
+st.session_state["last_panel"] = pred_cls
+st.success(f"Model Suggestion: {pred_cls} (Confidence: {np.max(probs)*100:.1f}%)")
+st.selectbox("Human Confirmation (Override if needed):", classes, index=classes.index(pred_cls))
+with tab4:
+st.subheader("Customer Feedback Sentiment & Topic Rules")
+fb_df["Sentiment"] = fb_df["text"].apply(get_sentiment)
+fb_df["Topic"] = fb_df["text"].apply(get_topic)
+c1, c2 = st.columns(2)
+with c1:
+st.write("Sentiment Counts")
+st.bar_chart(fb_df["Sentiment"].value_counts())
+with c2:
+st.write("Topic Counts")
+st.bar_chart(fb_df["Topic"].apply(lambda x: x.split()[0]).value_counts())
+selected_comment = st.selectbox("Inspect a comment:", fb_df["text"].tolist())
+st.write("Detected Sentiment:", get_sentiment(selected_comment))
+st.write("Detected Topic:", get_topic(selected_comment))
+with tab5:
+st.subheader("Offline Summary & Recommendations")
+pred_val = st.session_state.get("last_pred", "Not calculated yet (Run Tab 1)")
+grp_val = st.session_state.get("last_group", "Not assigned yet (Run Tab 1)")
+panel_val = st.session_state.get("last_panel", "clean_panel")
+sent_counts = fb_df["text"].apply(get_sentiment).value_counts().to_dict()
+st.markdown(f"""
 
-    with tab4:
-        st.subheader("Customer Feedback Sentiment & Topic Rules")
-        fb_df["Sentiment"] = fb_df["text"].apply(get_sentiment)
-        fb_df["Topic"] = fb_df["text"].apply(get_topic)
-        c1, c2 = st.columns(2)
-        with c1:
-            st.write("**Sentiment Counts**")
-            st.bar_chart(fb_df["Sentiment"].value_counts())
-        with c2:
-            st.write("**Topic Counts**")
-            st.bar_chart(fb_df["Topic"].apply(lambda x: x.split()[0]).value_counts())
-        selected_comment = st.selectbox("Inspect a comment:", fb_df["text"].tolist())
-        st.write("Detected Sentiment:", get_sentiment(selected_comment))
-        st.write("Detected Topic:", get_topic(selected_comment))
+📋 Offline Teaching & Energy Summary
+• Predicted Next Month Usage: {pred_val} units
+• Household Profile: {grp_val}
+• Latest Panel Check: {panel_val}
+• Feedback Overview: {sent_counts}
+Note: This is a fixed offline template based on demonstration models. Always verify panel condition physically before maintenance.
+""", unsafe_allow_html=True)
 
-    with tab5:
-        st.subheader("Offline Summary & Recommendations")
-        pred_val = st.session_state.get("last_pred", "Not calculated yet (Run Tab 1)")
-        grp_val = st.session_state.get("last_group", "Not assigned yet (Run Tab 1)")
-        panel_val = st.session_state.get("last_panel", "clean_panel")
-        sent_counts = fb_df["text"].apply(get_sentiment).value_counts().to_dict()
-        st.markdown(f"""
-        📋 Offline Teaching & Energy Summary
-        • Predicted Next Month Usage: {pred_val} units
-        • Household Profile: {grp_val}
-        • Latest Panel Check: {panel_val}
-        • Feedback Overview: {sent_counts}
-        Note: This is a fixed offline template based on demonstration models. Always verify panel condition physically before maintenance.
-        """, unsafe_allow_html=True)
+*(Khayal rakhiyega ke aakhir mein sirf `""", unsafe_allow_html=True)` tak hi copy karein!)*
+
+<FollowUp>
+Is naye **Emerald & Solar Gold** theme ko update kar ke batayein ke ab website kaisi lag rahi hai? Agar aap ko **README.md** ya **Project Report & Viva questions** bhi tayyar karne hon to bata dein.
+</FollowUp>
