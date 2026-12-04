@@ -262,13 +262,13 @@ else:
     with tab3:
         st.subheader("Solar Panel Visual Condition Check (CNN)")
         c_img1, c_img2 = st.columns([1, 2])
-        with c_img1:
+    with c_img1:
             sample_choice = st.selectbox("Choose a sample panel image:", ["clean_panel.png", "dusty_panel.png", "damaged_panel.png"])
             uploaded = st.file_uploader("Or upload a panel image (PNG/JPG)", type=["png", "jpg", "jpeg"])
             img_source = uploaded if uploaded is not None else f"sample_images/{sample_choice}"
             img = Image.open(img_source).convert("RGB").resize((64, 64))
 st.image(img, caption="Processed 64x64 Input Image", width=180)
-        with c_img2:
+    with c_img2:
             arr = np.expand_dims(np.array(img), axis=0)
             probs = img_model.predict(arr, verbose=0)[0]
             classes = meta["image_classes"]
