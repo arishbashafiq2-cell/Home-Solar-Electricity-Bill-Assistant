@@ -276,7 +276,6 @@ st.image(img, caption="Processed 64x64 Input Image", width=180)
             st.session_state["last_panel"] = pred_cls
             st.success(f"Model Suggestion: **{pred_cls}** (Confidence: {np.max(probs)*100:.1f}%)")
             st.selectbox("Human Confirmation (Override if needed):", classes, index=classes.index(pred_cls))
-
 with tab4:
 st.subheader("Customer Feedback Sentiment & Topic Rules")
 fb_df["Sentiment"] = fb_df["text"].apply(get_sentiment)
@@ -298,7 +297,6 @@ grp_val = st.session_state.get("last_group", "Not assigned yet (Run Tab 1)")
 panel_val = st.session_state.get("last_panel", "clean_panel")
 sent_counts = fb_df["text"].apply(get_sentiment).value_counts().to_dict()
 st.markdown(f"""
-
 📋 Offline Teaching & Energy Summary
 • Predicted Next Month Usage: {pred_val} units
 • Household Profile: {grp_val}
