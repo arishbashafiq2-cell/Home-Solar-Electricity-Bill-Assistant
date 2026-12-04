@@ -247,7 +247,6 @@ else:
         with c_img1:
             sample_choice = st.selectbox("Choose a sample panel image:", ["clean_panel.png", "dusty_panel.png", "damaged_panel.png"])
             uploaded = st.file_uploader("Or upload a panel image (PNG/JPG)", type=["png", "jpg", "jpeg"])
-Use code with caution.
 img_source = uploaded if uploaded is not None else f"sample_images/{sample_choice}"
 img = Image.open(img_source).convert("RGB").resize((64, 64))
 st.image(img, caption="Processed 64x64 Input Image", width=180)
