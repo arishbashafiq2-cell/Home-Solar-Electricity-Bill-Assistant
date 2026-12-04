@@ -1,0 +1,152 @@
+import json
+import joblib
+import nltk
+import numpy as np
+import pandas as pd
+import streamlit as st
+import tensorflow as tf
+from PIL import Image
+from nltk.sentiment import SentimentIntensityAnalyzer
+
+st.set_page_config(page_title="Solar & Energy Assistant", layout="wide")
+
+# Offline NLTK path
+nltk.data.path.insert(0, "nltk_data")
+analyser = SentimentIntensityAnalyzer()
+
+@st.cache_resource
+def load_assets():
+    sup_model = joblib.load("models/supervised.joblib")
+    clu_model = joblib.load("models/clusters.joblib")
+    img_model = tf.keras.models.load_model("models/images.keras")
+    main_df = pd.read_csv("data/main.csv")
+    fb_df = pd.read_csv("data/feedback.csv")
+    with open("data/meta.json") as f:
+        meta = json.load(f)
+    with open("data/topic_keywords.json") as f:
+        topics = json.load(f)
+    return sup_model, clu_model, img_model, main_df, fb_df, meta, topics
+
+sup_model, clu_model, img_model, main_df, fb_df, meta, topic_rules = load_assets()
+
+GROUP_NAMES = {
+    0: "Group 0: High Usage & Small Solar (Needs Energy Audit)",
+    1: "Group 1: Low Usage & Small Solar (Balanced Light User)",
+    2: "Group 2: High Solar Capacity (Strong Solar Saver)"
+}
+
+def get_sentiment(text):
+    if pd.isna(text) or not str(text).strip():
+        return "empty"
+    score = analyser.polarity_scores(str(text))["compound"]
+    if score >= 0.05:
+        return "positive"
+    elif score <= -0.05:
+        return "negative"
+    return "neutral"
+
+def get_topic(text):
+    lower_text = str(text).lower()
+    for topic, words in topic_rules.items():
+        for w in words:
+            if w in lower_text:
+                return f"{topic} ({w})"
+    return "other"
+
+st.title("Smart Solar & Home Energy Assistant")
+st.caption("Educational Prototype | Demonstration Data & Offline Models")
+
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "1. Bill & Units Prediction",
+    "2. Usage Profiles",
+    "3. Solar Panel Check",
+    "4. Customer Comments",
+    "5. Teaching & Energy Summary"
+])
+
+# --- TAB 1 ---
+with tab1:
+    st.subheader("Next Month Net Units Estimator")
+    col1, col2 = st.columns(2)
+    with col1:
+        last_units = st.number_input("Last Month Units", min_value=0, max_value=2000, value=450)
+        solar_kw = st.selectbox("Solar System Size (kW)", [0, 3, 5, 10], index=2)
+    with col2:
+        ac_hours = st.slider("Daily AC Usage (Hours)", 0, 24, 6)
+        season = st.radio("Season", ["summer", "winter"])
+
+    if st.button("Predict Next Month Units"):
+        inp = pd.DataFrame([{
+            "last_month_units": last_units,
+            "solar_kw": solar_kw,
+            "ac_hours": ac_hours,
+            "season": season
+        }])
+        pred_units = sup_model.predict(inp)[0]
+        grp_id = clu_model.predict(inp[["last_month_units", "solar_kw", "ac_hours"]])[0]
+        st.session_state["last_pred"] = round(float(pred_units), 1)
+        st.session_state["last_group"] = GROUP_NAMES[grp_id]
+        st.success(f"Estimated Next Month Net Units: **{pred_units:.1f} units**")
+        st.info(f"Assigned Household Profile: **{GROUP_NAMES[grp_id]}**")
+
+# --- TAB 2 ---
+with tab2:
+    st.subheader("Household Usage Profiles (KMeans Clustering)")
+    train_df = main_df[main_df["split"] == "train"].copy()
+    train_df["Group"] = clu_model.predict(train_df[["last_month_units", "solar_kw", "ac_hours"]])
+    summary_tbl = train_df.groupby("Group")[["last_month_units", "solar_kw", "ac_hours"]].mean().round(1)
+    st.dataframe(summary_tbl)
+    st.scatter_chart(train_df, x="last_month_units", y="next_month_units", color="Group")
+
+# --- TAB 3 ---
+with tab3:
+    st.subheader("Solar Panel Visual Condition Check (CNN)")
+    sample_choice = st.selectbox("Choose a sample panel image:", ["clean_panel.png", "dusty_panel.png", "damaged_panel.png"])
+    uploaded = st.file_uploader("Or upload a panel image (PNG/JPG)", type=["png", "jpg", "jpeg"])
+    
+    img_source = uploaded if uploaded is not None else f"data/sample_images/{sample_choice}"
+    img = Image.open(img_source).convert("RGB").resize((64, 64))
+    st.image(img, caption="Processed 64x64 Input Image", width=180)
+    
+    arr = np.expand_dims(np.array(img), axis=0)
+    probs = img_model.predict(arr, verbose=0)[0]
+    classes = meta["image_classes"]
+    pred_cls = classes[int(np.argmax(probs))]
+    st.session_state["last_panel"] = pred_cls
+    st.success(f"Model Suggestion: **{pred_cls}** (Confidence: {np.max(probs)*100:.1f}%)")
+    st.selectbox("Human Confirmation (Override if needed):", classes, index=classes.index(pred_cls))
+
+# --- TAB 4 ---
+with tab4:
+    st.subheader("Customer Feedback Sentiment & Topic Rules")
+    fb_df["Sentiment"] = fb_df["text"].apply(get_sentiment)
+    fb_df["Topic"] = fb_df["text"].apply(get_topic)
+    
+    c1, c2 = st.columns(2)
+    with c1:
+        st.write("**Sentiment Counts**")
+        st.bar_chart(fb_df["Sentiment"].value_counts())
+    with c2:
+        st.write("**Topic Counts**")
+        st.bar_chart(fb_df["Topic"].apply(lambda x: x.split()[0]).value_counts())
+        
+    selected_comment = st.selectbox("Inspect a comment:", fb_df["text"].tolist())
+    st.write("Detected Sentiment:", get_sentiment(selected_comment))
+    st.write("Detected Topic:", get_topic(selected_comment))
+
+# --- TAB 5 ---
+with tab5:
+    st.subheader("Offline Summary & Recommendations")
+    pred_val = st.session_state.get("last_pred", "Not calculated yet (Run Tab 1)")
+    grp_val = st.session_state.get("last_group", "Not assigned yet (Run Tab 1)")
+    panel_val = st.session_state.get("last_panel", "clean_panel")
+    sent_counts = fb_df["text"].apply(get_sentiment).value_counts().to_dict()
+    
+    st.markdown(f"""
+    ### Offline Summary (No API Key Required)
+    * **Predicted Next Month Usage:** {pred_val} units
+    * **Household Profile:** {grp_val}
+    * **Latest Panel Check:** {panel_val}
+    * **Feedback Overview:** {sent_counts}
+    * **Note:** This is a fixed offline template based on demonstration models. Always verify panel condition physically before maintenance.
+    """)

@@ -1,0 +1,31 @@
+comment_id,text,sentiment_label
+1,The new solar panels reduced my electricity bill significantly!,positive
+2,Great installation service and very polite staff.,positive
+3,Inverter is working smoothly even during peak summer.,positive
+4,Very happy with the net metering savings this month.,positive
+5,Clean setup and fast maintenance support.,positive
+6,Best decision for our home energy needs!,positive
+7,The solar output is amazing on sunny days.,positive
+8,Quick response from the technical team.,positive
+9,"Our electricity units dropped by half, love it.",positive
+10,Reliable battery backup and zero issues so far.,positive
+11,The technician visited today to check the inverter.,neutral
+12,We installed a 5kW system last week.,neutral
+13,Monthly bill arrived yesterday.,neutral
+14,Panels are placed on the south roof.,neutral
+15,Waiting for the net metering meter update.,neutral
+16,The app shows current solar generation in watts.,neutral
+17,Scheduled routine cleaning for Sunday morning.,neutral
+18,System capacity is ten kilowatts.,neutral
+19,Checked the meter reading at noon.,neutral
+20,Standard warranty is valid for ten years.,neutral
+21,Electricity bill is still very high despite solar.,negative
+22,Inverter keeps tripping and showing an error.,negative
+23,"Very poor customer support, nobody answers calls.",negative
+24,Dust on panels reduced performance badly.,negative
+25,Installation was delayed by two weeks.,negative
+26,Battery backup is not lasting even one hour.,negative
+27,"Overcharged on the maintenance visit, disappointed.",negative
+28,System stopped working after light rain.,negative
+29,Wrong units recorded on the monthly bill.,negative
+30,Terrible experience with the wiring quality.,negative

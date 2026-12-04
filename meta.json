@@ -1,0 +1,40 @@
+{
+  "numeric_features": [
+    "last_month_units",
+    "solar_kw",
+    "ac_hours"
+  ],
+  "categorical_features": [
+    "season"
+  ],
+  "cluster_features": [
+    "last_month_units",
+    "solar_kw",
+    "ac_hours"
+  ],
+  "target": "next_month_units",
+  "image_classes": [
+    "clean_panel",
+    "dusty_panel",
+    "damaged_panel"
+  ],
+  "image_shape": [
+    64,
+    64,
+    3
+  ],
+  "ranges": {
+    "last_month_units": [
+      0,
+      2000
+    ],
+    "solar_kw": [
+      0,
+      50
+    ],
+    "ac_hours": [
+      0,
+      24
+    ]
+  }
+}

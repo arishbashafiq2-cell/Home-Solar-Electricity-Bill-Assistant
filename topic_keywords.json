@@ -1,0 +1,26 @@
+{
+  "billing": [
+    "bill",
+    "units",
+    "metering",
+    "savings",
+    "overcharged"
+  ],
+  "inverter": [
+    "inverter",
+    "battery",
+    "backup",
+    "tripping",
+    "watts"
+  ],
+  "maintenance": [
+    "clean",
+    "cleaning",
+    "dust",
+    "staff",
+    "service",
+    "support",
+    "installation",
+    "wiring"
+  ]
+}
