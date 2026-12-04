@@ -289,8 +289,6 @@ st.markdown(f"""
 Note: This is a fixed offline template based on demonstration models. Always verify panel condition physically before maintenance.
 """, unsafe_allow_html=True)
 
-*(Khayal rakhiyega ke aakhir mein sirf `""", unsafe_allow_html=True)` tak hi copy karein!)*
-
 <FollowUp>
 Is naye **Emerald & Solar Gold** theme ko update kar ke batayein ke ab website kaisi lag rahi hai? Agar aap ko **README.md** ya **Project Report & Viva questions** bhi tayyar karne hon to bata dein.
 </FollowUp>
