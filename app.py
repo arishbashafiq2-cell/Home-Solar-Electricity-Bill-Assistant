@@ -235,7 +235,7 @@ else:
             ac_hours = st.slider("Daily AC Usage (Hours)", 0, 24, 6)
             season = st.radio("Season", ["summer", "winter"], horizontal=True)
 
-        if st.button("Predict Next Month Units", type="primary"):
+                if st.button("Predict Next Month Units", type="primary"):
             inp = pd.DataFrame([{
                 "last_month_units": last_units,
                 "solar_kw": solar_kw,
@@ -262,13 +262,13 @@ else:
     with tab3:
         st.subheader("Solar Panel Visual Condition Check (CNN)")
         c_img1, c_img2 = st.columns([1, 2])
-    with c_img1:
+        with c_img1:
             sample_choice = st.selectbox("Choose a sample panel image:", ["clean_panel.png", "dusty_panel.png", "damaged_panel.png"])
             uploaded = st.file_uploader("Or upload a panel image (PNG/JPG)", type=["png", "jpg", "jpeg"])
             img_source = uploaded if uploaded is not None else f"sample_images/{sample_choice}"
             img = Image.open(img_source).convert("RGB").resize((64, 64))
-st.image(img, caption="Processed 64x64 Input Image", width=180)
-    with c_img2:
+            st.image(img, caption="Processed 64x64 Input Image", width=180)
+        with c_img2:
             arr = np.expand_dims(np.array(img), axis=0)
             probs = img_model.predict(arr, verbose=0)[0]
             classes = meta["image_classes"]
@@ -276,37 +276,41 @@ st.image(img, caption="Processed 64x64 Input Image", width=180)
             st.session_state["last_panel"] = pred_cls
             st.success(f"Model Suggestion: **{pred_cls}** (Confidence: {np.max(probs)*100:.1f}%)")
             st.selectbox("Human Confirmation (Override if needed):", classes, index=classes.index(pred_cls))
-with tab4:
-st.subheader("Customer Feedback Sentiment & Topic Rules")
-fb_df["Sentiment"] = fb_df["text"].apply(get_sentiment)
-fb_df["Topic"] = fb_df["text"].apply(get_topic)
-c1, c2 = st.columns(2)
-with c1:
-st.write("Sentiment Counts")
-st.bar_chart(fb_df["Sentiment"].value_counts())
-with c2:
-st.write("Topic Counts")
-st.bar_chart(fb_df["Topic"].apply(lambda x: x.split()[0]).value_counts())
-selected_comment = st.selectbox("Inspect a comment:", fb_df["text"].tolist())
-st.write("Detected Sentiment:", get_sentiment(selected_comment))
-st.write("Detected Topic:", get_topic(selected_comment))
-with tab5:
-st.subheader("Offline Summary & Recommendations")
-pred_val = st.session_state.get("last_pred", "Not calculated yet (Run Tab 1)")
-grp_val = st.session_state.get("last_group", "Not assigned yet (Run Tab 1)")
-panel_val = st.session_state.get("last_panel", "clean_panel")
-sent_counts = fb_df["text"].apply(get_sentiment).value_counts().to_dict()
-st.markdown(f"""
-📋 Offline Teaching & Energy Summary
-• Predicted Next Month Usage: {pred_val} units
-• Household Profile: {grp_val}
-• Latest Panel Check: {panel_val}
-• Feedback Overview: {sent_counts}
-Note: This is a fixed offline template based on demonstration models. Always verify panel condition physically before maintenance.
-""", unsafe_allow_html=True)
 
-Jab aap yeh code update kar ke **Commit changes** dabayengi, to aap ki website par sab se pehle aik khoobsurat **SolarSense AI** main page khulega, aur **"Launch Energy Dashboard"** par click karte hi poora 5-tab system open ho jayega!
+    with tab4:
+        st.subheader("Customer Feedback Sentiment & Topic Rules")
+        fb_df["Sentiment"] = fb_df["text"].apply(get_sentiment)
+        fb_df["Topic"] = fb_df["text"].apply(get_topic)
 
-<FollowUp>
-Is naye **Main Page + Dashboard UI** ko try kar ke batayein ke kaisa laga? Agar aap ko koi aur rang, button, ya viva/report ki tayyari chahiye ho to zaroor batayein!
-</FollowUp>
+        c1, c2 = st.columns(2)
+        with c1:
+            st.write("**Sentiment Counts**")
+            st.bar_chart(fb_df["Sentiment"].value_counts())
+        with c2:
+            st.write("**Topic Counts**")
+            st.bar_chart(fb_df["Topic"].apply(lambda x: x.split()[0]).value_counts())
+
+        selected_comment = st.selectbox("Inspect a comment:", fb_df["text"].tolist())
+        st.write("**Detected Sentiment:**", get_sentiment(selected_comment))
+        st.write("**Detected Topic:**", get_topic(selected_comment))
+
+    with tab5:
+        st.subheader("Offline Summary & Recommendations")
+        pred_val = st.session_state.get("last_pred", "Not calculated yet (Run Tab 1)")
+        grp_val = st.session_state.get("last_group", "Not assigned yet (Run Tab 1)")
+        panel_val = st.session_state.get("last_panel", "clean_panel")
+        sent_counts = fb_df["text"].apply(get_sentiment).value_counts().to_dict()
+
+        st.markdown(f"""
+        <div class="feature-card">
+            <h3>📋 Offline Teaching & Energy Summary</h3>
+            <ul>
+                <li><strong>Predicted Next Month Usage:</strong> {pred_val} units</li>
+                <li><strong>Household Profile:</strong> {grp_val}</li>
+                <li><strong>Latest Panel Check:</strong> {panel_val}</li>
+                <li><strong>Feedback Overview:</strong> {sent_counts}</li>
+            </ul>
+            <p><em>Note: This is a fixed offline template based on demonstration models. Always verify panel condition physically before maintenance.</em></p>
+        </div>
+        """, unsafe_allow_html=True)
+
