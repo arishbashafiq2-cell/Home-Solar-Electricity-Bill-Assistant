@@ -268,14 +268,15 @@ else:
             img_source = uploaded if uploaded is not None else f"sample_images/{sample_choice}"
             img = Image.open(img_source).convert("RGB").resize((64, 64))
 st.image(img, caption="Processed 64x64 Input Image", width=180)
-with c_img2:
-arr = np.expand_dims(np.array(img), axis=0)
-probs = img_model.predict(arr, verbose=0)[0]
-classes = meta["image_classes"]
-pred_cls = classes[int(np.argmax(probs))]
-st.session_state["last_panel"] = pred_cls
-st.success(f"Model Suggestion: {pred_cls} (Confidence: {np.max(probs)*100:.1f}%)")
-st.selectbox("Human Confirmation (Override if needed):", classes, index=classes.index(pred_cls))
+        with c_img2:
+            arr = np.expand_dims(np.array(img), axis=0)
+            probs = img_model.predict(arr, verbose=0)[0]
+            classes = meta["image_classes"]
+            pred_cls = classes[int(np.argmax(probs))]
+            st.session_state["last_panel"] = pred_cls
+            st.success(f"Model Suggestion: **{pred_cls}** (Confidence: {np.max(probs)*100:.1f}%)")
+            st.selectbox("Human Confirmation (Override if needed):", classes, index=classes.index(pred_cls))
+
 with tab4:
 st.subheader("Customer Feedback Sentiment & Topic Rules")
 fb_df["Sentiment"] = fb_df["text"].apply(get_sentiment)
