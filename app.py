@@ -12,7 +12,12 @@ st.set_page_config(page_title="Solar & Energy Assistant", layout="wide")
 
 # Offline NLTK path
 nltk.data.path.insert(0, "nltk_data")
-analyser = SentimentIntensityAnalyzer()
+try:
+    analyser = SentimentIntensityAnalyzer()
+except LookupError:
+    nltk.download("vader_lexicon", quiet=True)
+    analyser = SentimentIntensityAnalyzer()
+
 
 @st.cache_resource
 def load_assets():
